@@ -12,6 +12,8 @@ return [
     'Updated'           => 'تم تحديث البيانات بنجاح.',
     'Deleted'           => 'تم حذف العنصر بنجاح.',
     'invalid_verification_code' => 'رمز التحقق غير صالح',
+    'phone_required_for_verify' => 'لا يمكن توثيق الهاتف: المستخدم بلا رقم هاتف.',
+    'phone_verified' => 'تم توثيق رقم الهاتف بنجاح.',
     'invalid_coupon' => 'الكوبون غير صالح',
     'inactive_account' => 'الحساب غير مفعل',
 

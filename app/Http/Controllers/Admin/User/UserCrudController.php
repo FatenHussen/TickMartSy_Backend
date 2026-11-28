@@ -37,6 +37,16 @@ class UserCrudController extends BaseCRUDController
         );
     }
 
+    public function verifyPhone(int $id)
+    {
+        $data = $this->service->verifyPhone($id);
+
+        return $this->sendResponse(
+            data: $data,
+            message: __('custom.phone_verified')
+        );
+    }
+
     public function demoteAffiliate(int $id)
     {
         $data = $this->service->demoteAffiliate($id);

@@ -22,6 +22,8 @@ class AllResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'phone' => $this->phone,
+            'is_phone_verified' => !is_null($this->phone_verified_at),
+            'phone_verified_at' => $this->phone_verified_at?->format('Y-m-d H:i'),
             'area' => $this?->area?->name,
             'address' => $defaultAddress?->full_address,
             'is_active' => (bool) $this->is_active,

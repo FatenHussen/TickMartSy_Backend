@@ -2,8 +2,10 @@
 
 > **أرسلوا هذا الملف لفريق الويب.**  
 > Base: `/api/user` + `Accept-Language: ar|en`  
-> **آخر تحديث | Last Updated:** 2026-09-27  
+> **آخر تحديث | Last Updated:** 2026-11-28  
 > الملف الشامل السابق يبقى: [`web.md`](./web.md)
+
+**اليوم (28 تشرين الثاني):** السلة تتبع الحساب عبر الأجهزة — مسجّل: `GET /cart` مصدر الحقيقة؛ بعد login: `merge` ثم `GET`؛ تفريغ/طلب ناجح: `DELETE /cart`؛ الخروج ما بيمسح سلة السيرفر — [`WEB_CART_SYNC_ACROSS_DEVICES.md`](./WEB_CART_SYNC_ACROSS_DEVICES.md)
 
 **اليوم (28 تشرين الثاني):** منتج بمتغيّرات → **لا** اختيار افتراضي؛ صور المنتج/المصغّرة أولاً؛ «أضف للسلة» بدون اختيار → «يجب اختيار المتغيرات أولاً»؛ بعد الاختيار تُعرض صور المتغيّر — [`VARIANT_NO_DEFAULT_SELECTION.md`](./VARIANT_NO_DEFAULT_SELECTION.md)
 
@@ -108,7 +110,7 @@
 | البند | المطلوب |
 |-------|---------|
 | `route_key=schedules` | أضيفوا للخريطة: `schedules: "/schedules"` — يظهر فقط إذا الأدمن أضاف العنصر من الداشبورد (`type=route`) |
-| سلة المستخدم | `POST /api/user/cart/items` يحتاج توكن. الضيف بدون login: سلة محلية ثم نفس الـ API بعد تسجيل الدخول |
+| سلة المستخدم | مسجّل: السلة على السيرفر وتتبع الحساب. ضيف: محلية ثم `merge` بعد login — [`WEB_CART_SYNC_ACROSS_DEVICES.md`](./WEB_CART_SYNC_ACROSS_DEVICES.md) |
 
 [`NAV_MENU_SCHEDULES.md`](./NAV_MENU_SCHEDULES.md)
 

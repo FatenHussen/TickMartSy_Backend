@@ -53,6 +53,14 @@ class UserService extends BaseService
             $this->normalizeVisitCommissionPayload($data);
         }
 
+        // Admin-created users can log in immediately (no OTP step).
+        if (!empty($data['phone']) && empty($data['phone_verified_at'])) {
+            $data['phone_verified_at'] = now();
+        }
+        if (!empty($data['email']) && empty($data['email_verified_at'])) {
+            $data['email_verified_at'] = now();
+        }
+
         $createResult = parent::create($data);
         $user = $this->extractUserModelFromServiceResult($createResult);
 
@@ -69,6 +77,25 @@ class UserService extends BaseService
         $user->update([
             'password' => $data['password'],
         ]);
+
+        return new ($this->resource)($user->fresh($this->relations));
+    }
+
+    /**
+     * Mark phone as verified so the user can log in without OTP.
+     * Use when support gets "رمز التحقق غير صالح" on login (password OK, phone unverified).
+     */
+    public function verifyPhone(int $id)
+    {
+        $user = $this->model::findOrFail($id);
+
+        if (empty($user->phone)) {
+            throw new CustomExceptionWithMessage('custom.phone_required_for_verify');
+        }
+
+        if (!$user->phone_verified_at) {
+            $user->update(['phone_verified_at' => now()]);
+        }
 
         return new ($this->resource)($user->fresh($this->relations));
     }

@@ -5,6 +5,10 @@
 > **آخر تحديث:** 28 تشرين الثاني 2026  
 > يجمع **كل** تعديلات الباك التي تحتاج تنفيذ في الداشبورد (مو بس المنتج).
 
+**اليوم (28 تشرين الثاني):** توثيق هاتف المستخدم من الداشبورد عند فشل الدخول بـ «رمز التحقق غير صالح» → `POST /users/{id}/verify-phone` — [`DASHBOARD_USER_VERIFY_PHONE.md`](./DASHBOARD_USER_VERIFY_PHONE.md)
+
+**اليوم (28 تشرين الثاني):** في تفاصيل الطلب تحت كل منتج: المتجر · رقم المنتج (يفتح نافذة المنتج) · SKU · المتغيرات · الموديل · العدد المتوفر — [`DASHBOARD_ORDER_ITEM_PRODUCT_DETAILS.md`](./DASHBOARD_ORDER_ITEM_PRODUCT_DETAILS.md)
+
 **اليوم (28 تشرين الثاني):** مودال تحديث كلمة مرور المستخدم → `POST /users/{id}/update-password` (مو `PUT` مع `area_id`) — [`DASHBOARD_USER_UPDATE_PASSWORD.md`](./DASHBOARD_USER_UPDATE_PASSWORD.md)
 
 **اليوم (28 تشرين الثاني):** من الإعدادات اختيار لغة العرض الافتراضية وعملة العرض الافتراضية، والموقع يقرأهما — [`DASHBOARD_DISPLAY_DEFAULTS.md`](./DASHBOARD_DISPLAY_DEFAULTS.md)

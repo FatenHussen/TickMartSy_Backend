@@ -12,6 +12,8 @@ return [
     'Updated'           => 'Data updated successfully.',
     'Deleted'           => 'Item deleted successfully.',
     'invalid_verification_code' => 'Invalid verification code',
+    'phone_required_for_verify' => 'Cannot verify phone: user has no phone number.',
+    'phone_verified' => 'Phone number verified successfully.',
     'invalid_coupon' => 'invalid coupon',
     'inactive_account' => 'Account is inactive',
 

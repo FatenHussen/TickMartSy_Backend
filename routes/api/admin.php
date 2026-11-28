@@ -409,6 +409,8 @@ Route::prefix('admin')->group(function () {
             ->middleware('admin.permission:user.update');
         Route::post('users/{id}/update-password', [UserCrudController::class, 'updatePassword'])
             ->middleware('admin.permission:user.update');
+        Route::post('users/{id}/verify-phone', [UserCrudController::class, 'verifyPhone'])
+            ->middleware('admin.permission:user.update');
         Route::apiResource('users', UserCrudController::class)->middleware('crud.permission:user');
     });
 
