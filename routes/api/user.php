@@ -38,6 +38,7 @@ use App\Http\Controllers\User\RecipeController;
 use App\Http\Controllers\User\Schedule\ScheduleController;
 use App\Http\Controllers\User\SellerRegistrationController;
 use App\Http\Controllers\User\Currency\CurrencyController;
+use App\Http\Controllers\User\DisplaySettingsController;
 use App\Http\Controllers\User\SearchController;
 use App\Http\Controllers\User\QuickActionController;
 use App\Http\Controllers\User\PromotionController;
@@ -98,6 +99,8 @@ Route::prefix('user')->group(
             // Public routes
             Route::get('/', [SectionController::class, 'index']);
         });
+
+        Route::get('/display-settings', [DisplaySettingsController::class, 'show']);
 
         // Currency routes
         Route::prefix('currencies')->group(function () {

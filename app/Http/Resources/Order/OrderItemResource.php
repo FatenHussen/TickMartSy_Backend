@@ -33,13 +33,15 @@ class OrderItemResource extends JsonResource
             'note' => $this->note,
             'quantity' => $this->quantity,
             // Unit price, NOT the line total: the client multiplies by quantity.
-            // `subtotal` below is the line total if you need it precomputed.
-            'price' => (float) ($this->unit_price ?? $this->price ?? 0),
-            ...$this->withCurrency($this->unit_price, 'unit_price'),
-            ...$this->withCurrency($this->final_price, 'final_price'),
-            ...$this->withCurrency($this->subtotal, 'subtotal'),
-            ...$this->withCurrency($this->extras_total, 'extras_total'),
-            ...$this->withCurrency($this->total, 'total'),
+            // `subtotal` / `total` below are line totals if you need them precomputed.
+            // Prefer real money over DB defaults: unit_price was added with default 0,
+            // so `??` alone would keep showing 0 for legacy rows that only filled `price`.
+            'price' => $this->resolvedUnitPrice(),
+            ...$this->withCurrency($this->resolvedUnitPrice(), 'unit_price'),
+            ...$this->withCurrency($this->resolvedFinalPrice(), 'final_price'),
+            ...$this->withCurrency($this->resolvedSubtotal(), 'subtotal'),
+            ...$this->withCurrency((float) ($this->extras_total ?: 0), 'extras_total'),
+            ...$this->withCurrency($this->resolvedLineTotal(), 'total'),
             'status' => $this->item_status,
             'variant_attributes' => $this->variant_attributes,
             // Same payload under the name the cart and product page use.
@@ -73,5 +75,44 @@ class OrderItemResource extends JsonResource
         }
 
         return $product->effective_delivery_time;
+    }
+
+    /** Catalogue unit price at purchase; fall back when snapshot columns are still 0. */
+    private function resolvedUnitPrice(): float
+    {
+        foreach ([$this->unit_price, $this->price] as $value) {
+            if ($value !== null && (float) $value > 0) {
+                return (float) $value;
+            }
+        }
+
+        return 0.0;
+    }
+
+    private function resolvedFinalPrice(): float
+    {
+        if ($this->final_price !== null && (float) $this->final_price > 0) {
+            return (float) $this->final_price;
+        }
+
+        return $this->resolvedUnitPrice();
+    }
+
+    private function resolvedSubtotal(): float
+    {
+        if ($this->subtotal !== null && (float) $this->subtotal > 0) {
+            return (float) $this->subtotal;
+        }
+
+        return $this->resolvedFinalPrice() * (int) $this->quantity;
+    }
+
+    private function resolvedLineTotal(): float
+    {
+        if ($this->total !== null && (float) $this->total > 0) {
+            return (float) $this->total;
+        }
+
+        return $this->resolvedSubtotal() + (float) ($this->extras_total ?: 0);
     }
 }

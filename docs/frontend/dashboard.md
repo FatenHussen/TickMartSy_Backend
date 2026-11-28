@@ -2,8 +2,12 @@
 
 > **أرسلوا هذا الملف لفريق الداشبورد فقط.**  
 > Base: `/api/admin` + Admin token.  
-> **آخر تحديث:** 27 أيلول 2026  
+> **آخر تحديث:** 28 تشرين الثاني 2026  
 > يجمع **كل** تعديلات الباك التي تحتاج تنفيذ في الداشبورد (مو بس المنتج).
+
+**اليوم (28 تشرين الثاني):** مودال تحديث كلمة مرور المستخدم → `POST /users/{id}/update-password` (مو `PUT` مع `area_id`) — [`DASHBOARD_USER_UPDATE_PASSWORD.md`](./DASHBOARD_USER_UPDATE_PASSWORD.md)
+
+**اليوم (28 تشرين الثاني):** من الإعدادات اختيار لغة العرض الافتراضية وعملة العرض الافتراضية، والموقع يقرأهما — [`DASHBOARD_DISPLAY_DEFAULTS.md`](./DASHBOARD_DISPLAY_DEFAULTS.md)
 
 **اليوم (29 تشرين الأول):** درجة اللون اختيارية على متغير الفئة. على صفحة المنتج الباليت تحفظ الدرجة بـ `POST /api/admin/colors` ثم تربط قيمة الصفة، والمتغير يُرسل رقم قيمة الصفة مو رقم اللون — [`DASHBOARD_PRODUCT_COLOR_HEX.md`](./DASHBOARD_PRODUCT_COLOR_HEX.md)
 

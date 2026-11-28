@@ -428,7 +428,10 @@ class ShopVariant {
 ### قواعد
 
 ```dart
-final selected = variants.isNotEmpty ? variants.first : null;
+// منتج بصفات: لا تختاروا variants.first — انظر VARIANT_NO_DEFAULT_SELECTION.md
+final selected = product.requiresVariantSelection
+    ? findVariant(variants, selection) // selection يبدأ فارغ
+    : (variants.isNotEmpty ? variants.first : null);
 final price = selected?.price ?? product.price;
 
 bool canAddToCart(ShopVariant? v) =>
@@ -439,7 +442,8 @@ product.country // "تركيا" أو null — مو country.name.ar
 ```
 
 - `shop_id` أو `id` = `null` → عطّل السلة، **الصفحة تضل تعرض**
-- `attributes_map` فاضي → إخفاء picker (مو خطأ)
+- `requires_variant_selection` / صفات موجودة → لا افتراضي + رسالة عند السلة
+- `attributes_map` فاضي → إخفاء picker واختيار `shop_variants.first`
 
 ### Checklist
 

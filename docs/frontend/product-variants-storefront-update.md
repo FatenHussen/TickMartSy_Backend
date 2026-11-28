@@ -291,8 +291,9 @@ function availableValues(variants, attributeName, currentSelection) {
 1. اعرض **فقط** التركيبات الموجودة في `shop_variants` — لا Cartesian افتراضي.
 2. عند تغيير اللون → أعد تعيين المقاس إذا لم يعد متاحاً.
 3. `quantity <= 0` → «غير متوفر» + تعطيل «أضف للسلة».
-4. منتج بدون صفات → اختر `shop_variants[0]` تلقائياً.
-5. **لا تعرض** اسم متغيّr — استخدم الصفات + `sku` اختياري.
+4. منتج بدون صفات (`requires_variant_selection === false`) → اختر `shop_variants[0]` تلقائياً.
+5. منتج **بصفات** (`requires_variant_selection === true`) → **لا افتراضي**: الاختيار فارغ، صور المنتج/المصغّرة أولاً، و«أضف للسلة» يطلب اختيار المتغيرات. التفاصيل: [`VARIANT_NO_DEFAULT_SELECTION.md`](./VARIANT_NO_DEFAULT_SELECTION.md).
+6. **لا تعرض** اسم متغيّr — استخدم الصفات + `sku` اختياري.
 
 ---
 
@@ -381,12 +382,13 @@ POST /api/user/cart/items
 - [ ] picker من `attributes_map` أو استنتاج من variants
 - [ ] فلترة القيم حسب الاختيار الحالي (فقط المتاح)
 - [ ] لا Cartesian افتراضي
+- [ ] `requires_variant_selection` → لا افتراضي + رسالة عند السلة + صور المنتج أولاً
 - [ ] `quantity` = مخزون واحد
 - [ ] خصm: `discount_value` + `discount_type` → `price_after_discount`
 - [ ] أسعار USD/SYP من `*_currencies` — بدون تحويل محلي
 - [ ] `delivery_time` من المنتج
 - [ ] `canAddToCart` يتطلب `id` + `shop_id` + `quantity > 0`
-- [ ] fallback الصور: variant → product → thumbnail
+- [ ] fallback الصور: بعد الاختيار variant → وإلا product → thumbnail
 - [ ] `country` = string
 
 ---

@@ -26,8 +26,11 @@ class SetLocale
 
         $locale = $request->header('Accept-Language');
 
-        if (!in_array($locale, $availableLocales)) {
-            $locale = Language::getDefault()?->code ?? 'ar';
+        if (! in_array($locale, $availableLocales, true)) {
+            $default = Language::query()->active()->where('is_default', true)->value('code');
+            $locale = in_array($default, $availableLocales, true)
+                ? $default
+                : ($availableLocales[0] ?? 'ar');
         }
 
         App::setLocale($locale);

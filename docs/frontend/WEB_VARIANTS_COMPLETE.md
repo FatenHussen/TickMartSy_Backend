@@ -498,8 +498,9 @@ export function availableValuesForAttribute(
 2. تغيير اللون → أعد تعيين المقاس إن لم يعد متاحاً.
 3. `quantity <= 0` → «غير متوفر».
 4. بدون صفات → اختر `shop_variants[0]` تلقائياً.
-5. **لا** تعرض اسم متغيّر.
-6. الصور: `variant.images` → `product.images` → `thumbnail`.
+5. **بصفات** (`requires_variant_selection`) → **لا افتراضي**؛ صور المنتج أولاً؛ السلة تطلب اختيار المتغيرات — [`VARIANT_NO_DEFAULT_SELECTION.md`](./VARIANT_NO_DEFAULT_SELECTION.md).
+6. **لا** تعرض اسم متغيّر.
+7. الصور بعد الاختيار: `variant.images` → `product.images` → `thumbnail`.
 
 ### ربط useVariantSelector
 

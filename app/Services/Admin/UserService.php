@@ -63,6 +63,16 @@ class UserService extends BaseService
         return $createResult;
     }
 
+    public function updatePassword(int $id, array $data)
+    {
+        $user = $this->model::findOrFail($id);
+        $user->update([
+            'password' => $data['password'],
+        ]);
+
+        return new ($this->resource)($user->fresh($this->relations));
+    }
+
     public function update($id, array $data)
     {
         $object = $this->model::findOrFail($id);

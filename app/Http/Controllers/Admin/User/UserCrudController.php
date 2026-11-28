@@ -6,10 +6,9 @@ use App\Http\Controllers\BaseCRUDController;
 use App\Http\Requests\Admin\User\FilterRequest;
 use App\Http\Requests\Admin\User\ReactivateAffiliateRequest;
 use App\Http\Requests\Admin\User\StoreRequest;
+use App\Http\Requests\Admin\User\UpdatePasswordRequest;
 use App\Http\Requests\Admin\User\UpdateRequest;
-use App\Services\Admin\CouponService;
 use App\Services\Admin\UserService;
-use App\Services\Admin\VendorService;
 
 class UserCrudController extends BaseCRUDController
 {
@@ -26,6 +25,16 @@ class UserCrudController extends BaseCRUDController
     {
         $data = $this->service->markters();
         return $this->sendResponse(data: $data);
+    }
+
+    public function updatePassword(int $id, UpdatePasswordRequest $request)
+    {
+        $data = $this->service->updatePassword($id, $request->validated());
+
+        return $this->sendResponse(
+            data: $data,
+            message: __('custom.Success')
+        );
     }
 
     public function demoteAffiliate(int $id)

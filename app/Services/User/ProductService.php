@@ -19,6 +19,7 @@ class ProductService extends BaseService
 
     protected $relations = [
         'category',
+        'brand',
         'originCountry',
         'warranty',
         'variants',
@@ -145,6 +146,7 @@ class ProductService extends BaseService
     {
         $query->with([
             'category',
+            'brand',
             'originCountry',
             'variants',
             'variants.shopVariants',

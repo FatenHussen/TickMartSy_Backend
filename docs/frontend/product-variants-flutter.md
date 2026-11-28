@@ -188,8 +188,17 @@ ShopVariant? findVariant(
 
 ### منتج بدون صفات
 
-- `shop_variants` عنصر واحد على الأقل.
+- `shop_variants` عنصر واحد على الأقل / `requiresVariantSelection == false`.
 - اختيار تلقائي للعنصر الأول.
+
+### منتج بصفات (`requiresVariantSelection == true`)
+
+- **لا** تختاروا أول لون/مقاس تلقائياً.
+- المعرض الابتدائي = صور المنتج / المصغّرة.
+- ضغط «أضف للسلة» بدون اختيار → رسالة «يجب اختيار المتغيرات أولاً».
+- بعد اختيار متغيّر كامل → حدّثوا السعر والصور من ذلك المتغيّر.
+
+التفاصيل: [`VARIANT_NO_DEFAULT_SELECTION.md`](./VARIANT_NO_DEFAULT_SELECTION.md).
 
 ---
 

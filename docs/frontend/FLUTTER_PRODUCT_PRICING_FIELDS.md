@@ -121,13 +121,15 @@ GET /api/user/products/{id}?lat=&lng=
 
 سعر $ · سعر ل.س · خصم · بعد الخصم · الكمية المتوفرة · الباركود · SKU
 
-### مع متغيّرات
+### مع متغيّرات (`requiresVariantSelection == true`)
 
 1. Picker من `attributes_map`.
-2. طابقوا القيم مع `shop_variants[].attributes`.
-3. كل الحقول من الـ variant المختار.
+2. **لا افتراضي** — `selected == null` في البداية؛ المعرض = صور المنتج / المصغّرة.
+3. طابقوا القيم مع `shop_variants[].attributes`.
+4. بعد اختيار كامل → كل الحقول من الـ variant المختار (بما فيها الصور إن `hasVariantImages`).
+5. ضغط السلة بدون اختيار → SnackBar «يجب اختيار المتغيرات أولاً».
 
-الحالة الابتدائية: أول مطابقة أو `shop_variants.first`.
+التفاصيل: [`VARIANT_NO_DEFAULT_SELECTION.md`](./VARIANT_NO_DEFAULT_SELECTION.md).
 
 ---
 

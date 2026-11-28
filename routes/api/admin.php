@@ -22,6 +22,7 @@ use App\Http\Controllers\Admin\Currency\CurrencyController;
 use App\Http\Controllers\Admin\Driver\DriverCrudController;
 use App\Http\Controllers\Admin\DriverWalletTransaction\DriverWalletTransactionController;
 use App\Http\Controllers\Admin\DeliveryDistanceRange\DeliveryDistanceRangeCrudController;
+use App\Http\Controllers\Admin\DisplaySettingsController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\FlashSaleController;
 use App\Http\Controllers\Admin\Gift\GiftController;
@@ -213,6 +214,13 @@ Route::prefix('admin')->group(function () {
                 ->middleware('admin.permission:systemsetting.delete');
         });
 
+        Route::prefix('display-settings')->group(function () {
+            Route::get('/', [DisplaySettingsController::class, 'index'])
+                ->middleware('admin.permission:systemsetting.view');
+            Route::put('/', [DisplaySettingsController::class, 'update'])
+                ->middleware('admin.permission:systemsetting.update');
+        });
+
         // --- User basket schedules ---
         Route::prefix('user-basket-schedules')->group(function () {
             Route::middleware('admin.permission:userbasketschedule.view')->group(function () {
@@ -398,6 +406,8 @@ Route::prefix('admin')->group(function () {
         Route::post('users/{id}/demote-affiliate', [UserCrudController::class, 'demoteAffiliate'])
             ->middleware('admin.permission:user.update');
         Route::post('users/{id}/reactivate-affiliate', [UserCrudController::class, 'reactivateAffiliate'])
+            ->middleware('admin.permission:user.update');
+        Route::post('users/{id}/update-password', [UserCrudController::class, 'updatePassword'])
             ->middleware('admin.permission:user.update');
         Route::apiResource('users', UserCrudController::class)->middleware('crud.permission:user');
     });

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin\User;
 
+use App\Models\Area;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -12,6 +13,24 @@ class UpdateRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    /**
+     * Admin password modal / partial updates often re-send the user's current
+     * area_id. If that area was deleted (or never valid), drop it so it does
+     * not fail exists validation and block unrelated fields like password.
+     */
+    protected function prepareForValidation(): void
+    {
+        if (! $this->filled('area_id')) {
+            return;
+        }
+
+        $areaId = $this->input('area_id');
+
+        if (! Area::whereKey($areaId)->exists()) {
+            $this->request->remove('area_id');
+        }
     }
 
     public function rules(): array
@@ -45,6 +64,7 @@ class UpdateRequest extends FormRequest
             ],
 
             'area_id' => [
+                'sometimes',
                 'nullable',
                 'exists:areas,id'
             ],

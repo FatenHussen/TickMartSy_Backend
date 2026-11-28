@@ -38,6 +38,8 @@ class AddressService extends BaseService
         // Attach address to authenticated user
         $data['user_id'] = $user->id;
 
+        $data = $this->normalizeOptionalAddressFields($data);
+
         // Contact phone is optional: the user already registered with a phone,
         // so fall back to it instead of making them type it again. It stays
         // overridable for deliveries to someone else (e.g. gifts).
@@ -62,8 +64,10 @@ class AddressService extends BaseService
 
         $address = $user->addresses()->findOrFail($id);
 
-        // Editing another field must not blank out a phone already saved here:
-        // only the user clearing it on an address that has none falls back.
+        $data = $this->normalizeOptionalAddressFields($data);
+
+        // Missing contact_phone on PATCH keeps the stored value. Empty/null
+        // from the form falls back to the address phone, then the account phone.
         if (array_key_exists('contact_phone', $data) && blank($data['contact_phone'])) {
             $data['contact_phone'] = $address->contact_phone ?: $user->phone;
         }
@@ -94,5 +98,19 @@ class AddressService extends BaseService
         $address->delete();
 
         return true;
+    }
+
+    /**
+     * Persist cleared optional text fields as null instead of "".
+     */
+    private function normalizeOptionalAddressFields(array $data): array
+    {
+        foreach (['street_name', 'nearest_landmark', 'contact_phone'] as $field) {
+            if (array_key_exists($field, $data) && blank($data[$field])) {
+                $data[$field] = null;
+            }
+        }
+
+        return $data;
     }
 }

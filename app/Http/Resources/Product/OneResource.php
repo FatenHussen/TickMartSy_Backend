@@ -59,7 +59,16 @@ class OneResource extends JsonResource
                 'name' => $this->category?->name,
                 'is_restaurant' => (bool) ($this->category?->is_restaurant ?? false),
             ],
+            // Storefront shows `{category} / {brand}` above the title; null when unset.
+            'brand' => $this->brand ? [
+                'id' => $this->brand->id,
+                'name' => $this->brand->name,
+            ] : null,
             'attributes_map' => new AttributeMapResource($this->variants),
+
+            // When true the storefront must not pre-select a variant — user picks
+            // attributes first; add-to-cart is blocked until a full match exists.
+            'requires_variant_selection' => $this->requiresVariantSelection(),
 
             'shop_variants' => $this->shopVariantsPayload($request),
 
@@ -93,6 +102,17 @@ class OneResource extends JsonResource
             ),
 
         ];
+    }
+
+    private function requiresVariantSelection(): bool
+    {
+        return ($this->variants ?? collect())
+            ->filter(fn ($variant) => $variant->is_active !== false)
+            ->contains(function ($variant) {
+                $ids = $variant->attributes_values_ids ?? [];
+
+                return is_array($ids) && $ids !== [];
+            });
     }
 
     private function shopVariantsPayload($request)

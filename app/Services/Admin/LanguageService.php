@@ -9,6 +9,7 @@ use App\Services\BaseService;
 use App\Exceptions\CustomExceptionWithMessage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Validation\ValidationException;
 
 class LanguageService extends BaseService
 {
@@ -67,6 +68,11 @@ class LanguageService extends BaseService
 
         try {
             if (!empty($data['is_default']) && $data['is_default']) {
+                if (array_key_exists('is_active', $data) && ! $data['is_active']) {
+                    throw ValidationException::withMessages([
+                        'is_active' => __('custom.cannot_deactivate_default_language'),
+                    ]);
+                }
                 $this->model->where('is_default', true)->update(['is_default' => false]);
             }
 
@@ -89,5 +95,40 @@ class LanguageService extends BaseService
             DB::rollBack();
             throw $e;
         }
+    }
+
+    public function update($id, array $data)
+    {
+        return DB::transaction(function () use ($id, $data) {
+            $this->model->newQuery()->orderBy('id')->lockForUpdate()->get();
+            $language = $this->model->newQuery()->findOrFail($id);
+            $isDefault = array_key_exists('is_default', $data)
+                ? (bool) $data['is_default']
+                : (bool) $language->is_default;
+            $isActive = array_key_exists('is_active', $data)
+                ? (bool) $data['is_active']
+                : (bool) $language->is_active;
+
+            if ($isDefault && ! $isActive) {
+                throw ValidationException::withMessages([
+                    'is_active' => __('custom.cannot_deactivate_default_language'),
+                ]);
+            }
+
+            if ($language->is_default && (! $isDefault || ! $isActive)) {
+                throw ValidationException::withMessages([
+                    'is_default' => __('custom.language_default_required'),
+                ]);
+            }
+
+            if ($isDefault) {
+                $this->model->newQuery()->whereKeyNot($language->id)->where('is_default', true)->update(['is_default' => false]);
+            }
+
+            $updated = parent::update($id, $data);
+            Language::forgetLocaleCache();
+
+            return $updated;
+        }, 3);
     }
 }

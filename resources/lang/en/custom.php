@@ -18,6 +18,9 @@ return [
     'account_already_exists' => 'Account already exists.',
     'cart_quantity_unavailable' => 'Requested quantity is not available.',
     'currency_default_required' => 'Choose another active default currency before changing or deleting this currency.',
+    'language_default_required' => 'Choose another active default display language before changing this language.',
+    'cannot_deactivate_default_language' => 'Cannot deactivate the default display language.',
+    'display_settings_updated' => 'Default display language and currency were updated.',
     'checkout' => [
         'asap' => 'As soon as possible',
         'min_order_remaining' => 'Minimum order is :min. :remaining left.',

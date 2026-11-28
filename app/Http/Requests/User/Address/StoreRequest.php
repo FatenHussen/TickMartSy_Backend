@@ -11,6 +11,17 @@ class StoreRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        // Frontends often send "" for cleared optional fields; treat like null
+        // so nullable rules pass (middleware also converts empties, this is explicit).
+        foreach (['street_name', 'nearest_landmark', 'contact_phone'] as $field) {
+            if ($this->exists($field) && blank($this->input($field))) {
+                $this->merge([$field => null]);
+            }
+        }
+    }
+
     public function rules(): array
     {
         return [
@@ -21,8 +32,8 @@ class StoreRequest extends FormRequest
             'building_number' => 'nullable|string|max:50',
             'floor_apartment' => 'nullable|string|max:50',
             'contact_phone' => 'nullable|string|max:20',
-            'lat' => 'nullable|numeric',
-            'lng' => 'nullable|numeric',
+            'lat' => 'required|numeric',
+            'lng' => 'required|numeric',
             'is_default' => 'nullable|boolean',
         ];
     }

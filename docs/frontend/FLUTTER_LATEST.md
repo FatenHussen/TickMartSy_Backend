@@ -323,7 +323,8 @@ int maxBuy(ShopVariant v, ProductDetail p) {
 - لا تفترضوا كل لون × كل مقاس.
 - السعر/الخصم من المتغيّر المختار (`*_currencies`).
 - `delivery_time` مرة واحدة على المنتج.
-- `attributes_map` فاضي → استخدموا `shop_variants.first` بدون picker.
+- `attributes_map` فاضي / `requiresVariantSelection == false` → استخدموا `shop_variants.first` بدون picker.
+- `requiresVariantSelection == true` → **لا افتراضي**؛ صور المنتج أولاً؛ السلة تطلب اختيار المتغيرات — [`VARIANT_NO_DEFAULT_SELECTION.md`](./VARIANT_NO_DEFAULT_SELECTION.md).
 
 ---
 
@@ -348,7 +349,7 @@ Register → POST /auth/register (no token) → OTP → POST /auth/verify-otp �
 
 1. احفظوا التوكن وادخلوا الرئيسية **دائماً** — حتى لو فشل العنوان.
 2. `GET /api/user/areas?city_id={user.city_id}` — `city_id` **مطلوب**.
-3. `POST /api/user/addresses` — `label` · `area_id` · `street_name` · `contact_phone`.
+3. `POST /api/user/addresses` — **مطلوب:** `label` · `area_id` · `lat` · `lng`. **اختياري:** `street_name` · `nearest_landmark` · `contact_phone` (null أو `""` أو عدم الإرسال مقبول؛ إذا ما انبعت الهاتف الباك يعبّيه من `user.phone`).
 4. رد العنوان: `area.name` = **String** (حسب اللغة) — مو `{ar,en}`.
 
 لا تكمّشوا الـ UI على parsing العنوان (كانت تسبب شاشة سوداء).

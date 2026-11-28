@@ -18,6 +18,9 @@ return [
     'account_already_exists' => 'الحساب موجود بالفعل.',
     'cart_quantity_unavailable' => 'الكمية المطلوبة غير متوفرة.',
     'currency_default_required' => 'يرجى اختيار عملة افتراضية نشطة أخرى قبل تغيير هذه العملة أو حذفها.',
+    'language_default_required' => 'يرجى اختيار لغة عرض افتراضية نشطة أخرى قبل تغيير هذه اللغة.',
+    'cannot_deactivate_default_language' => 'لا يمكن تعطيل لغة العرض الافتراضية.',
+    'display_settings_updated' => 'تم تحديث لغة العرض وعملة العرض الافتراضيتين.',
     'checkout' => [
         'asap' => 'أقرب وقت ممكن',
         'min_order_remaining' => 'أقل طلب :min. باقي :remaining.',

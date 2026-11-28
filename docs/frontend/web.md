@@ -7,6 +7,8 @@
 > **تسجيل:** [`REGISTER_FLOW.md`](./REGISTER_FLOW.md) · [`WEB_REGISTER_FLOW.md`](./WEB_REGISTER_FLOW.md)  
 > **آخر تحديث | Last Updated:** 2026-09-21
 
+**اليوم (28 تشرين الثاني):** أول زيارة تأخذ لغة العرض وعملة العرض من الداشبورد — [`WEB_DISPLAY_DEFAULTS.md`](./WEB_DISPLAY_DEFAULTS.md)
+
 **اليوم:** إضافات المنتج = اسم + سعر من `extra_details` — [`WEB_PRODUCT_EXTRA_DETAILS.md`](./WEB_PRODUCT_EXTRA_DETAILS.md)
 
 **اليوم (سابقاً):** خصم ثابت (`fixed`) كسور وأكبر من 100 — اقرأوا `discount_value` كـ `number` — [`WEB_FIXED_DISCOUNT.md`](./WEB_FIXED_DISCOUNT.md)

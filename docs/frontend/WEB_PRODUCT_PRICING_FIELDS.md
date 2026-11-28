@@ -116,13 +116,15 @@ GET /api/user/products/{id}?lat=&lng=
 - الباركود (إذا مو `null`)
 - SKU (إذا مو `null`)
 
-### منتج بمتغيّرات
+### منتج بمتغيّرات (`requires_variant_selection === true`)
 
 1. ابنوا الـ picker من `attributes_map` (لون · مقاس · …).
-2. طابقوا الاختيار مع عنصر في `shop_variants` عبر `attributes`.
-3. اعرضوا حقول **ذلك** العنصر — مو حقول المنتج.
+2. **لا افتراضي** — الحالة الابتدائية فارغة؛ المعرض = `product.images` / `thumbnail`.
+3. طابقوا الاختيار مع عنصر في `shop_variants` عبر `attributes`.
+4. بعد اختيار كامل → اعرضوا حقول **ذلك** العنصر (سعر · كمية · صور المتغيّر إن وُجدت).
+5. ضغط السلة بدون اختيار → رسالة «يجب اختيار المتغيرات أولاً» بدون طلب API.
 
-القيم الابتدائية = أول متغيّر مطابق أو `shop_variants[0]`.
+التفاصيل: [`VARIANT_NO_DEFAULT_SELECTION.md`](./VARIANT_NO_DEFAULT_SELECTION.md).
 
 ---
 
@@ -154,22 +156,30 @@ POST /api/user/cart/items
 
 ---
 
-## 6) عرض الدولار والليرة
+## 6) عملة العرض (من الداشبورد ثم اختيار المستخدم)
 
-استخدموا `*_currencies` جاهزة. **لا** تحويل محلي ولا `price_usd` / `price_syp` flat (قد لا تُرسل).
+الافتراضي **مو ثابت**. إذا الأدمن حاط USD كافتراضي والموقع يعرض سوري → الواجهة عم تتجاهل `display-settings` أو مثبتة على `SYP`. التفاصيل: [`WEB_DISPLAY_DEFAULTS.md`](./WEB_DISPLAY_DEFAULTS.md).
+
+**الأساسي دائماً = عملة العرض النشطة** (`activeCode`):
+
+1. زائر / أول زيارة → `GET /api/user/display-settings` → `currency.code`
+2. مسجّل → `GET /api/user/currencies/my-currency` حسب `preference_source`
+3. بعد تبديل الهيدر → الكود المختار (ومع توكن: `POST …/update-currency`)
 
 ```js
 function money(currencies, code) {
   return currencies?.[code]?.formatted ?? null;
 }
 
-const usd = money(v.price_currencies, 'USD');       // سعر المتغير (دولار)
-const syp = money(v.price_currencies, 'SYP');       // سعر المتغيّر (ليرة سورية)
-const usdAfter = money(v.price_after_discount_currencies, 'USD');
-const sypAfter = money(v.price_after_discount_currencies, 'SYP');
+const activeCode = getActiveCurrencyCode(); // من display-settings / my-currency / اختيار المستخدم — مو 'SYP' ثابت
+const primary = money(v.price_after_discount_currencies, activeCode)
+  ?? money(v.price_currencies, activeCode)
+  ?? v.price_formatted; // الباك أصلاً يحوّل لعملة العرض في price + currency
 ```
 
-اعرضوا العملتين معاً إذا التصميم يدعم، أو عملة المستخدم + الثانية كسطر ثانوي.
+`price_currencies.USD` و `price_currencies.SYP` للاطلاع/سطر ثانوي فقط إن التصميم يطلب عملتين. **ممنوع** جعل SYP الأساسي إذا `activeCode !== 'SYP'`.
+
+**لا** تحويل محلي ولا اعتماد على `price_usd` / `price_syp` flat (قد لا تُرسل).
 
 ---
 

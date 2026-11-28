@@ -5,6 +5,12 @@
 > **آخر تحديث | Last Updated:** 2026-09-27  
 > الملف الشامل السابق يبقى: [`web.md`](./web.md)
 
+**اليوم (28 تشرين الثاني):** منتج بمتغيّرات → **لا** اختيار افتراضي؛ صور المنتج/المصغّرة أولاً؛ «أضف للسلة» بدون اختيار → «يجب اختيار المتغيرات أولاً»؛ بعد الاختيار تُعرض صور المتغيّر — [`VARIANT_NO_DEFAULT_SELECTION.md`](./VARIANT_NO_DEFAULT_SELECTION.md)
+
+**اليوم (28 تشرين الثاني):** عملة العرض الافتراضية من الداشبورد (`display-settings.currency`) — **ممنوع** تثبيت SYP. السعر الأساسي = `price_formatted` أو `price_currencies[activeCode]`. مسجّل: احفظوا بـ `POST …/update-currency` واقرأوا `GET …/my-currency` — [`WEB_DISPLAY_DEFAULTS.md`](./WEB_DISPLAY_DEFAULTS.md)
+
+**اليوم (28 تشرين الثاني):** أول زيارة بلا لغة محفوظة تقرأ `GET /api/user/display-settings` وتبعث `language.code` في `Accept-Language`. الأسعار للزائر تتبع `currency` — [`WEB_DISPLAY_DEFAULTS.md`](./WEB_DISPLAY_DEFAULTS.md)
+
 **اليوم (29 تشرين الأول):** مدة توصيل تيك مول تتبع اللغة — إنجليزي `12-48 hours`، عربي `12-48 ساعة`. اعرضوا `delivery_time` كما هو، بلا لاحقة — [`WEB_DELIVERY_TIME_LOCALE.md`](./WEB_DELIVERY_TIME_LOCALE.md)
 
 **اليوم (29 تشرين الأول):** دوائر اللون من `hex` فقط. ما في طلب جديد على الموقع: الدرجة تُحفظ من الداشبورد (متغير الفئة أو باليت المنتج)، و`hex: null` دائرة رمادية `rgb(161 161 170)` بلا تخمين من الاسم. الاختيار بـ `options[].id` والسلة بـ `shop_variants[].id` — [`WEB_PRODUCT_COLOR_HEX.md`](./WEB_PRODUCT_COLOR_HEX.md)
@@ -364,7 +370,8 @@ Authorization: Bearer {token}
 - السعر من المتغيّر المختار: `price_currencies` / `price_after_discount_currencies`.
 - خصم المتغيّر أولاً ثم خصم المنتج / flash sale (محسوب في الباك).
 - `delivery_time` على **المنتج** مرة واحدة. تيك مول يرجع `12-48 hours` أو `12-48 ساعة` حسب `Accept-Language` — [`WEB_DELIVERY_TIME_LOCALE.md`](./WEB_DELIVERY_TIME_LOCALE.md)
-- `attributes_map` فاضي → منتج بلا صفات — استخدموا `shop_variants[0]` مباشرة.
+- `attributes_map` فاضي / `requires_variant_selection === false` → منتج بلا صفات — استخدموا `shop_variants[0]` مباشرة.
+- `requires_variant_selection === true` → **لا افتراضي**؛ صور المنتج أولاً؛ السلة تطلب اختيار المتغيرات — [`VARIANT_NO_DEFAULT_SELECTION.md`](./VARIANT_NO_DEFAULT_SELECTION.md).
 
 ---
 

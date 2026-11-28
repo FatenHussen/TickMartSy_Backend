@@ -1,4 +1,4 @@
-# Flutter — السلة: أقل طلب + طريقة التوصيل
+# Flutter — السلة: أقل طلب + وقت التوصيل
 
 > **أرسلوا هذا الملف لفريق Flutter فقط.**  
 > **آخر تحديث:** 27 أيلول 2026  
@@ -59,13 +59,15 @@
 
 ---
 
-## 2) طريقة التوصيل
+## 2) وقت التوصيل
+
+عنوان القسم: **وقت التوصيل** (مو «طريقة التوصيل»).
 
 بعد `canCheckout == true`. إذا `instantOnly` الخيار الوحيد فوري: `delivery_choice: "asap"`.
 
 إذا `instantOnly` مو `true`، خيار واحد:
 
-1. **أقرب وقت ممكن.** بدون منتقي ساعة. `delivery_choice: "asap"`.
+1. **أقرب وقت ممكن.** تحت العنوان اعرضوا النافذة من `deliveryMinHours`–`deliveryMaxHours` (مثل «24–48 ساعة»). بدون منتقي ساعة. `delivery_choice: "asap"`.
 2. **يوم ووقت.** `delivery_choice: "scheduled"` و`scheduled_delivery_at` بصيغة `yyyy-MM-dd HH:mm`.  
    ارفضوا وقتاً قبل `earliestDeliveryAt`.
 

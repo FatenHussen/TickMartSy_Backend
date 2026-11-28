@@ -149,34 +149,35 @@ function availableSizesForColor(variants, colorValueId) {
 1. **لا تفترض** كل الألوان × كل المقاسات — اعرض فقط ما في `shop_variants`.
 2. عند تغيير اللون → أعد تعيين المقاس إذا لم يعد متاحًا.
 3. `quantity === 0` → زر «أضف للسلة» معطّل + «غير متوفر».
-4. منتج بدون صفات → اختر `shop_variants[0]` تلقائيًا.
-5. **لا تعرض** اسم متغيّر — استخدم الصفات (لون + مقاس).
+4. منتج **بلا صفات** (`requires_variant_selection === false`) → اختر `shop_variants[0]` تلقائيًا.
+5. منتج **بصفات** (`requires_variant_selection === true`) → **لا افتراضي**: اختيار فارغ، معرض = صور المنتج/`thumbnail`، و«أضف للسلة» بدون اختيار → رسالة «يجب اختيار المتغيرات أولاً». بعد الاختيار الكامل → سعر/صور ذلك المتغيّر. الدليل: [`VARIANT_NO_DEFAULT_SELECTION.md`](./VARIANT_NO_DEFAULT_SELECTION.md).
+6. **لا تعرض** اسم متغيّر — استخدم الصفات (لون + مقاس).
 
 ---
 
-## 4) السعر USD / SYP
+## 4) السعر حسب عملة العرض
 
-الباك يحوّل تلقائياً من USD المخزّن إلى SYP.
+الباك يخزّن الأساس بـ USD ويحوّل لعملة العرض النشطة في `price` / `currency` / `price_formatted`. كمان يرسل `price_currencies.USD` و `price_currencies.SYP`.
 
 | للعرض | الحقل |
 |-------|-------|
-| سعر USD | `price_usd` أو `price_currencies.USD.amount` |
-| سعر SYP | `price_syp` أو `price_currencies.SYP.amount` |
-| بعد الخصم USD | `price_after_discount_usd` |
-| بعد الخصم SYP | `price_after_discount_syp` |
+| السعر بعملة العرض | `price` + `currency` + `price_formatted` |
+| أو حسب كود نشط | `price_currencies[activeCode]` |
+| بعد الخصم | `price_after_discount` / `price_after_discount_currencies[activeCode]` |
 
 ```js
-function formatPrice(variant, { useSyp = false } = {}) {
+function formatPrice(variant, activeCode) {
   const hasDiscount = (variant.discount ?? 0) > 0;
-  if (useSyp) {
-    return hasDiscount ? variant.price_after_discount_syp : variant.price_syp;
-  }
-  return hasDiscount ? variant.price_after_discount_usd : variant.price_usd;
+  const bag = hasDiscount
+    ? variant.price_after_discount_currencies
+    : variant.price_currencies;
+  return bag?.[activeCode]?.formatted
+    ?? (variant.currency === activeCode ? variant.price_formatted : null);
 }
 ```
 
 - **لا تحسب** سعر الصرف محلياً — استخدم قيم API.
-- اعرض العملة حسب تفضيل المستخدم.
+- `activeCode` من [`WEB_DISPLAY_DEFAULTS.md`](./WEB_DISPLAY_DEFAULTS.md) — **مو** `SYP` ثابت.
 
 ---
 
@@ -246,47 +247,60 @@ const canAddToCart = Boolean(
 ```jsx
 function ProductVariantPicker({ product }) {
   const variants = product.shop_variants ?? [];
+  const needsPick = product.requires_variant_selection === true;
+  // اختيار الصفات فاضي — لا pre-select لأول متغيّر
   const [selected, setSelected] = useState({});
-  const useSyp = useCurrencyPreference() === 'SYP';
+  // من display-settings / my-currency — مو 'SYP' ثابت
+  const activeCode = useActiveCurrencyCode();
 
-  const current = useMemo(
-    () => findSelectedVariant(variants, selected),
-    [variants, selected]
-  );
+  const current = useMemo(() => {
+    if (!needsPick) return variants[0] ?? null;
+    return findSelectedVariant(variants, selected);
+  }, [needsPick, variants, selected]);
 
-  const price = current ? renderPrice(current) : null;
+  const gallery =
+    current?.has_variant_images && current.images?.length
+      ? current.images
+      : product.images?.length
+        ? product.images
+        : product.thumbnail
+          ? [{ path: product.thumbnail }]
+          : [];
+
+  const priceText = current
+    ? (current.price_after_discount_currencies?.[activeCode]?.formatted
+        ?? current.price_currencies?.[activeCode]?.formatted
+        ?? current.price_formatted)
+    : null;
 
   return (
     <div>
+      {/* gallery من صور المنتج أولاً؛ بعد اختيار متغيّر بصور → current.images */}
       {/* Color swatches — from attributes, not variant name */}
       {/* Size buttons — filtered by selected color */}
-      {price && (
-        <div className="price">
-          {useSyp ? (
-            <>
-              {price.originalSyp && <s>{price.originalSyp.toLocaleString()} ل.س</s>}
-              <strong>{price.currentSyp?.toLocaleString()} ل.س</strong>
-            </>
-          ) : (
-            <>
-              {price.originalUsd && <s>{price.originalUsd} $</s>}
-              <strong>{price.currentUsd} $</strong>
-            </>
-          )}
-          {price.badge && <span className="badge">{price.badge}</span>}
-        </div>
-      )}
+      {priceText && <div className="price"><strong>{priceText}</strong></div>}
       {product.delivery_time && (
         <p>التسليم: {product.delivery_time}</p>
       )}
       <p>متوفر: {current?.quantity ?? 0}</p>
-      <button disabled={!canAddToCart(current)} onClick={() => addToCart(current.id)}>
+      <button
+        onClick={() => {
+          if (needsPick && !current) {
+            toast.error('يجب اختيار المتغيرات أولاً');
+            return;
+          }
+          addToCart(current.id);
+        }}
+      >
         أضف للسلة
       </button>
     </div>
   );
 }
 ```
+
+> إذا `requires_variant_selection` → **لا** تختاروا أول متغيّر تلقائياً؛ المعرض الابتدائي = صور المنتج.  
+> التفاصيل: [`VARIANT_NO_DEFAULT_SELECTION.md`](./VARIANT_NO_DEFAULT_SELECTION.md).
 
 ### إضافة للسلة
 
@@ -309,9 +323,10 @@ await fetch('/api/user/cart/items', {
 - [ ] صفات من `attributes_map` أو استنتاج من `shop_variants`
 - [ ] فلترة المقاسات حسب اللون (فقط المتاح في API)
 - [ ] لا Cartesian افتراضي — اعرض تركيبات موجودة فقط
+- [ ] منتج بصفات → لا افتراضي + رسالة عند السلة ([`VARIANT_NO_DEFAULT_SELECTION.md`](./VARIANT_NO_DEFAULT_SELECTION.md))
 - [ ] `quantity` = مخزون (حقل واحد)
 - [ ] عرض `price_after_discount` + `discount_value`/`discount_type`
 - [ ] دعم **USD و SYP** من API
 - [ ] `delivery_time` من المنتج — ليس per variant
 - [ ] حماية `shop_variants[].id` null (منتجات المنصة)
-- [ ] fallback الصور: variant → product → thumbnail
+- [ ] fallback الصور: بعد الاختيار variant → وإلا product → thumbnail

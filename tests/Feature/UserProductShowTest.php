@@ -320,7 +320,8 @@ class UserProductShowTest extends TestCase
 
         $response->assertOk()
             ->assertJsonPath('status', true)
-            ->assertJsonPath('data.id', $product->id);
+            ->assertJsonPath('data.id', $product->id)
+            ->assertJsonPath('data.requires_variant_selection', false);
 
         $country = $response->json('data.country');
         $this->assertIsString($country);
@@ -332,6 +333,34 @@ class UserProductShowTest extends TestCase
         $this->assertSame(20, $shopVariants[0]['price']);
         $this->assertSame('LIG-8188-BASE', $shopVariants[0]['sku']);
         $this->assertSame([], $shopVariants[0]['attributes']);
+    }
+
+    public function test_product_with_attribute_variants_requires_explicit_selection(): void
+    {
+        $product = $this->createProduct();
+        $attribute = CategoryAttribute::create([
+            'category_id' => $product->category_id,
+            'name' => ['en' => 'Size', 'ar' => 'القياس'],
+            'type' => 'square',
+            'is_active' => true,
+        ]);
+        $small = $attribute->values()->create(['name' => ['en' => 'S', 'ar' => 'S']]);
+        $large = $attribute->values()->create(['name' => ['en' => 'L', 'ar' => 'L']]);
+
+        foreach ([$small, $large] as $value) {
+            $product->variants()->create([
+                'price' => 20,
+                'quantity' => 5,
+                'is_active' => true,
+                'attributes_values_ids' => [$value->id],
+            ]);
+        }
+
+        $this->getJson("/api/user/products/{$product->id}")
+            ->assertOk()
+            ->assertJsonPath('data.requires_variant_selection', true)
+            ->assertJsonCount(2, 'data.shop_variants')
+            ->assertJsonCount(1, 'data.attributes_map');
     }
 
     public function test_variant_without_shop_link_is_still_returned(): void
@@ -360,6 +389,7 @@ class UserProductShowTest extends TestCase
         $this->assertSame(15, $shopVariants[0]['price']);
         $this->assertSame(8, $shopVariants[0]['quantity']);
         $this->assertNull($shopVariants[0]['shop_id']);
+        $this->assertFalse($response->json('data.requires_variant_selection'));
     }
 
     public function test_admin_create_platform_sale_channel_links_platform_default_shop(): void
