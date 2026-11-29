@@ -16,9 +16,6 @@ class OneResource extends JsonResource
 
     public function toArray($request)
     {
-        $user = auth('user')->user();
-        $currencyId = $user?->currency_id;
-
         return [
             'id' => $this->id,
             'name' => $this->name,

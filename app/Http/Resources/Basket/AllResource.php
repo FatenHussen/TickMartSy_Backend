@@ -37,9 +37,6 @@ class AllResource extends JsonResource
             ];
         }
 
-        $user = auth('user')->user();
-        $currencyId = $user?->currency_id;
-
         $discountType = $this->resolvedDiscountType();
         $discountValue = $this->resolvedDiscountValue();
 

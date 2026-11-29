@@ -11,9 +11,6 @@ class BasketItemResource extends JsonResource
 
     public function toArray($request)
     {
-        $user = auth('user')->user();
-        $currencyId = $user?->currency_id;
-
         return [
             'id' => $this->id,
             'quantity' => (int) $this->quantity,
@@ -56,8 +53,7 @@ class BasketItemResource extends JsonResource
             ])
             ->get();
 
-        $user = auth('user')->user();
-        $currencyId = $user?->currency_id;
+        $currencyId = auth('user')->user()?->resolvedDisplayCurrencyId();
 
         return $variants->map(function ($variant) use ($currencyId) {
 

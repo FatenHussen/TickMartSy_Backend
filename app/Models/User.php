@@ -46,6 +46,7 @@ class User extends Authenticatable
         'affiliate_visit_rewarded_steps',
         'affiliate_visits',
         'currency_id',
+        'currency_preference_source',
     ];
 
     /**
@@ -123,6 +124,19 @@ class User extends Authenticatable
     public function currency()
     {
         return $this->belongsTo(Currency::class);
+    }
+
+    /**
+     * Currency id for price display. Legacy rows may still have currency_id set
+     * without an explicit choice — those must follow the dashboard default.
+     */
+    public function resolvedDisplayCurrencyId(): ?int
+    {
+        if ($this->currency_preference_source !== 'user' || ! $this->currency_id) {
+            return null;
+        }
+
+        return (int) $this->currency_id;
     }
 
     public function addresses()

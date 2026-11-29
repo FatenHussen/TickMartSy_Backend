@@ -89,7 +89,18 @@ class CurrencyPreferenceTest extends TestCase
             ->assertOk()->assertJsonPath('data.id', $default->id)
             ->assertJsonPath('data.preference_source', 'default');
         $this->assertSame($legacy->id, $user->fresh()->currency_id);
+        $this->assertNull($user->fresh()->resolvedDisplayCurrencyId());
         $this->assertSame($default->code, CurrencyHelper::getUserCurrency()->code);
+    }
+
+    public function test_legacy_currency_id_without_preference_source_does_not_drive_price_conversion(): void
+    {
+        $this->createCurrency('SYP');
+        $legacy = Currency::where('code', 'SYP')->firstOrFail();
+        $user = User::factory()->create(['currency_id' => $legacy->id]);
+        $this->actingAs($user, 'user');
+
+        $this->assertSame('USD', CurrencyHelper::convertFromBase(10)['currency']);
     }
 
     public function test_saved_choice_is_marked_explicit_and_survives_global_default_changes(): void

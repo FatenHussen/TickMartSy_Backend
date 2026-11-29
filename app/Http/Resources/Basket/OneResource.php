@@ -19,8 +19,6 @@ class OneResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $user = auth('user')->user();
-        $currencyId = $user?->currency_id;
         $nextDelivery = null;
         $defaultSchedule = null;
         $catalogSchedule = $this->catalogScheduleArray();

@@ -14,9 +14,6 @@ class AllResource extends JsonResource
 
     public function toArray($request)
     {
-        $user = auth('user')->user();
-        $currencyId = $user?->currency_id;
-
         // Prefer an active shop link; skip variants that have none.
         $shopProductVariantId = $this->resolveShopProductVariantId();
 

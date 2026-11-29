@@ -16,16 +16,16 @@ class PointSummaryResource extends JsonResource
         $pointsSettings = \App\Helpers\SettingsHelper::getPointsSettings();
         $balance = $this->resource['balance'];
 
-        // الحصول على عملة المستخدم
+        // عملة العرض: اختيار صريح فقط، وإلا الافتراضي من الداشبورد
         $user = auth('user')->user();
         $currency = null;
 
-        if ($user && $user->currency_id) {
-            $currency = Currency::find($user->currency_id);
+        if ($user?->resolvedDisplayCurrencyId()) {
+            $currency = Currency::active()->find($user->resolvedDisplayCurrencyId());
         }
 
         if (!$currency) {
-            $currency = Currency::default()->first();
+            $currency = Currency::active()->default()->first();
         }
 
         // تحويل قيمة النقطة للعملة المختارة (currency_rate مخزن بالدولار)
